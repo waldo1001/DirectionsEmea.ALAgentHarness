@@ -1,123 +1,103 @@
 ---
 name: al-object-id-assignment
-description: 'Reserve object, field and enum-value IDs with AL Object ID Ninja BEFORE writing the AL artifact, and release IDs that end up unused. Use when: creating any new AL object (table, tableextension, page, pageextension, codeunit, report, enum, enumextension, query, xmlport, permissionset, ...), adding a field through a tableextension, adding an enum value through an enumextension, or deleting/reverting an object whose ID you reserved. Never pick an ID yourself.'
+description: 'Assign IDs BEFORE writing new AL artifacts: use the AL next-object-ID tool for objects, and explicitly developer-supplied IDs for fields and enum values. Use when: creating an AL object, adding a field or enum value, or removing an assigned artifact. Never invent an ID.'
 ---
 
-# AL Object ID Assignment (AL Object ID Ninja)
+# AL Object ID Assignment
 
-Every object, field and enum-value ID is **reserved from AL Object ID Ninja before the
-artifact is written**. Ninja owns the ranges across every developer and branch. An ID you
-pick yourself is not reserved: a colleague's next reservation collides with it, and you only
-find out at publish time, in someone else's branch.
+Object IDs come from the AL extension's `al_getnextobjectid` tool. Field and enum-value
+IDs must be explicitly supplied by the developer, including members of new tables and
+enums. Never derive an ID from a range, the highest existing ID or a previous tool result.
 
-Guessed, hardcoded, incremented, counted-from-existing-files and `idRanges`-derived IDs are
-**forbidden**. A tool in your list is not optional: it removes every excuse for inventing one.
-
-Why Ninja and not `al_getnextobjectid`: that tool only sees your local repo and reserves
-nothing, so two developers get the same "next free" ID. Ninja is a shared reservation
-service. The MCP server is only the data source; this skill is how to use it.
+**Local availability is not a shared reservation.** The tool scans the selected project's
+syntax, not other branches, installed dependencies or extensions published to the sandbox.
+Report relevant tool warnings and coordinate parallel work with the team.
 
 ## When to use
 
-- Before creating any new AL object.
-- Before adding a field through a tableextension, or a value through an enumextension.
-- After deleting, renaming away or reverting an object whose ID you reserved (release it).
+- Before creating an AL object, including extensions, stubs and test codeunits.
+- Before adding a field or enum value.
+- When removing an assigned artifact: update its entry in the spec.
 
-Not needed when you edit the body of an existing object: it keeps its ID.
+An existing artifact keeps its ID when its implementation or name changes.
 
 ## Procedure
 
-### 1. List every artifact that needs an ID
+### 1. Identify the owning app and member IDs
 
-Objects, fields added through a tableextension, values added through an enumextension. Fields of a
-**new** table are numbered 1, 2, 3 ... and are **not** reserved: a field ID only has to be unique
-within its own table. Per app: `app/` and `test/` have their own ranges, so
-an ID is reserved against the app that will own the object.
+List the artifacts and their owning project (`app/` or `test/`). Read its `app.json`
+for range validation; never use the range to choose an object ID yourself.
 
-### 2. Find the Ninja tool
+For each new field or enum value, obtain the exact ID from the developer, with its
+owning table or enum and app. An explicit mapping in the approved spec counts; a guessed
+number in a draft does not. Ask for all missing member IDs in one round before writing.
+As a subagent without user interaction, stop and return the missing mappings to the
+orchestrator instead of guessing.
 
-Use what the session exposes; list your tools, do not assume a name.
+### 2. Discover the AL tool
 
-| Host | Reserve | Release |
-|------|---------|---------|
-| Claude Code, Cursor, any MCP client (`.mcp.json` server `al-object-id-ninja`) | `ninja_assignObjectId` | `ninja_unassignObjectId` |
-| GitHub Copilot in VS Code (Ninja extension, no MCP needed) | `ninjaNextId` | `ninjaUnassignId` |
+Use the session's tool discovery to find `al_getnextobjectid` (AL Language extension in
+VS Code, or the AL MCP server via `al launchmcpserver` in other hosts). Read its current
+schema rather than assuming parameters or capabilities.
 
-No Ninja tool present? Go to the hard stop below. `al_getnextobjectid` (AL extension / AL MCP
-server) is **not** a fallback: it reads your local workspace and reserves nothing, so it is
-denied in `.claude/settings.json`.
+No tool, unsupported object type, failed call or exhausted range: stop, report the error,
+and ask the developer to enable the AL tools, load the owning project or resolve the
+range issue. Never fall back to a script or a hand-picked object ID.
 
-### 3. Reserve one ID per artifact
+### 3. Request and save one object at a time
 
-Call the reserve tool once per artifact with:
+Call the tool for the object's type with `count: 1` and an explicit `projectPath` in the
+owning app. Check the call succeeded and returned an ID inside that app's `idRanges`.
+Surface relevant warnings; do not use partial results from an unsuccessful call.
 
-- `objectType` - the object type in lower case (`table`, `tableextension`, `codeunit`, ...).
-  For a **field**, `table_<tableId>` of the table that gets the field: a field added to
-  `Table 18 "Customer"` through a tableextension is `table_18`. For an **enum value**,
-  `enum_<enumId>`.
-- `targetFilePath` - the absolute path of the owning app's `app.json` (`app/app.json` or
-  `test/app.json`). Ninja only uses it to find the app; it says nothing about the object, so
-  the file you are about to create does not need to exist. Say so when you call it.
+Check that no object of the same type and ID is already declared in the owning app.
+Then **write and save that object before requesting another ID**. An approved stub is
+enough at this stage; it keeps its ID when implemented. Consecutive calls without saving
+can return the same ID. Never reuse or increment the result for another object.
 
-Never reuse one returned ID for a second artifact and never increment a returned ID: the
-next number was never reserved. Read the tool's input schema at call time; do not guess
-parameter names.
+If the ID is already declared, stop and report the project/tool mismatch; do not keep
+requesting IDs until one looks free.
 
-### 4. Check the ID is really free locally
+### 4. Validate developer-supplied member IDs (before saving members)
 
-Search the owning app for the returned ID on the same object type (for example
-`grep -rniE "^\s*table\s+50101\b" app/`). If it is already declared, Ninja has not been
-synchronized with this app: **hard stop** (below). Do not ask for "the next one".
+Before writing a field or enum value, check its ID against the owning table/enum,
+including local extensions and available dependency symbols. Extension field/value IDs
+must also be inside the extending app's `idRanges`. Members of a new table or enum are
+scoped to that object and do not have to be inside the object-ID range.
 
-### 5. Write the artifact with the returned ID
+Missing developer mapping, conflicting ID or unavailable symbols needed to check the
+target: stop and report what is missing. Never substitute another number yourself.
 
-The ID goes verbatim into the declaration: `tableextension 50101 "DIR Customer"`. Name the
-file per CodeCop AA0215, `<ObjectName>.<ObjectType>.al` without spaces
-(`DIRCustomer.TableExt.al`). No placeholder IDs, no `50000` "to be fixed later": a filler
-that survives one build survives to production.
+### 5. Record assignments and removals
 
-### 6. Release what you do not use
+Record each assignment in the spec's `## Assigned IDs` table, including the app, scope
+and source evidence: the successful tool result for an object, or the developer's
+explicit decision for a field/value. Identify members with their parent table/enum,
+so equal numbers in different scopes are not mistaken for duplicates.
 
-Object dropped from the design, deleted, reverted, a stub removed: call the release tool for
-its ID. An unreleased ID stays consumed for everyone.
+When an artifact is dropped or reverted, remove its assignment row and report it.
+There is no remote reservation to release. Do not renumber remaining artifacts.
 
-### 7. Report
+### 6. Report
 
+```text
+ID assignment
+  Table    "DIR Carrier Rating"        -> <tool result>   (app, al_getnextobjectid)
+  field    "DIR Preferred Carrier"     -> <developer ID>  (app, Table 18 "Customer")
+  Codeunit "DIR Carrier Tests"         -> <tool result>   (test, al_getnextobjectid)
+  Removed: <artifact or none>
+  Availability: local project only; no shared reservation
 ```
-Object ID reservation
-  Table      "DIR Carrier Rating"              -> 50102  (app)
-  field      "DIR Preferred Carrier" (Table 18) -> 50100  (app, table_18)
-  Codeunit   "DIR Carrier Release Check"       -> 50103  (app)
-  Codeunit   "DIR Carrier Tests"               -> 80100  (test)
-  Released:  50104 (codeunit dropped from the design)
-```
-
-When a spec is in play, copy this list into the spec's `## Reserved IDs` table: that table
-is what `/done` checks the code against.
-
-## Hard stop - no fallback
-
-> ⛔ No Ninja tool available, the call errors, or the returned ID is already declared in the
-> app: **STOP and report it.** Do not fall back to `idRanges`, to the highest existing ID,
-> or to "a safe-looking number". Tell the user how to unblock and wait:
->
-> - Claude Code: approve the `al-object-id-ninja` server from `.mcp.json` (`/mcp`), or
->   `claude mcp add --scope project al-object-id-ninja -- npx -y @vjeko.com/al-object-id-ninja-mcp`
-> - VS Code: install the extension `vjeko.vjeko-al-objid`.
-> - ID already declared: run **Ninja: Synchronize Object IDs** in VS Code, then retry.
-
-A blocked reservation costs one message. An invented ID costs a collision in someone else's
-branch.
 
 ## Never
 
-- Never write a concrete ID into a spec. Specs say `<Ninja>`; a guessed ID in a spec becomes
-  a guessed ID in the code.
-- Never treat a green build as proof the ID was free: the collision is with a reservation,
-  not with your workspace.
+- Never put a guessed numeric ID in code or a spec. New object IDs stay `<AL tool>`
+  until implementation; member IDs stay `<developer-provided>` until explicitly supplied.
+- Never treat a green build or an assignment table as proof of availability on another
+  branch or in the sandbox. Report that limitation.
 
 ## Related
 
 - `al-build-validation` - run after the artifact is written.
-- `.mcp.json` - registers the Ninja MCP server for Claude Code.
-- `specs/TEMPLATE.md` - the `## Reserved IDs` table this skill fills (step 06).
+- `.mcp.json` - registers the AL MCP server for hosts without built-in AL tools.
+- `specs/TEMPLATE.md` - the `## Assigned IDs` table checked by `/done`.

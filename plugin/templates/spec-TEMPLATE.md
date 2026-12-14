@@ -27,18 +27,22 @@ every test covers exactly one criterion. A criterion you can not test is not fin
 
 ## Objects
 
-Every new or extended object, by type and name. The ID is always `<Ninja>`: it is reserved
-at implementation time, never here.
+Every new or extended object, by type and name. New object IDs stay `<AL tool>` until
+implementation, when the AL tool supplies them. No shared reservation is made.
 
 | Type | ID | Name | Purpose |
 |------|----|------|---------|
-| tableextension | `<Ninja>` | "DIR <Name>" | extends Table <ID> "<Base table>" |
+| tableextension | `<AL tool>` | "DIR <Name>" | extends Table <ID> "<Base table>" |
 
 New fields:
 
 | Table | ID | Field | Type | Notes |
 |-------|----|-------|------|-------|
-| Table <ID> "<Base table>" | `<Ninja>` | "DIR <Field>" | Code[20] | TableRelation, captions |
+| Table <ID> "<Base table>" | `<developer-provided>` | "DIR <Field>" | Code[20] | TableRelation, captions |
+
+New enum values follow the same rule: the developer supplies each ID explicitly,
+with its parent enum. Collect all field/value mappings before approval, including
+members of new tables and enums; record them below. Never infer a member ID.
 
 ## Events and extension points
 
@@ -64,13 +68,14 @@ here exists.
 |------|--------|---------------------|
 | <TestName> | AC1 | ... |
 
-## Reserved IDs
+## Assigned IDs
 
-Filled by the implementing agent from its Ninja reservations. `/done` checks the code
-against this table.
+Member rows contain explicit developer decisions before approval. The implementing agent
+adds object rows from successful AL tool results as each object is saved. `/done` checks
+the declarations, scope, range and source evidence against this table.
 
-| Type | ID | Name | App |
-|------|----|------|-----|
+| Type | ID | Name | App | Scope (object type or parent table/enum) | Source evidence (tool result or developer decision) |
+|------|----|------|-----|------------------------------------------|---------------------------------------------------|
 
 ## Open questions
 

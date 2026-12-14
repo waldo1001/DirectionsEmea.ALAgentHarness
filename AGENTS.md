@@ -15,7 +15,7 @@ it is a skill in `.claude/skills/`, not a paragraph here.
 ## Look it up, never assume
 
 - **Affix:** `mandatoryAffixes` in `app/AppSourceCop.json`. Every new object name carries it.
-- **Object IDs:** from the `al-object-id-assignment` skill, never picked. Do not read `idRanges`.
+- **IDs:** follow `al-object-id-assignment`: AL tool for objects, developer-supplied IDs for fields and enum values. Never invent one.
 - **BC version:** `application` and `runtime` in `app/app.json`.
 
 ## How we write AL
@@ -41,7 +41,7 @@ Skills, agents, commands, the guardrail hook and the MCP servers come from the
 
 | When | Skill |
 |------|-------|
-| a new object, field or enum value; deleting one you reserved | `al-object-id-assignment` |
+| a new object, field or enum value; removing an assigned artifact | `al-object-id-assignment` |
 | after changing any `.al` file or `app.json`; before saying done | `al-build-validation` |
 | a "how should I" question about AL/BC; checking an event, property or pattern | `al-knowledge` |
 | "is it done?", before review or a PR | `definition-of-done` |

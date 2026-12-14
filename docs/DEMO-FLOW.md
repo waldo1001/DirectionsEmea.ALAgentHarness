@@ -6,8 +6,8 @@ Slot: 105 minutes.
 ## The one-liner
 
 We take an empty AL repo, give an agent a real task, and watch what a strong model does
-without a harness: decent code, and nothing that checks it - its own object IDs with nothing
-reserved, design decisions nobody asked for, no build, tests that never ran. Then we build the
+without a harness: decent code, and nothing that checks it - its own object IDs without
+availability checks, design decisions nobody asked for, no build, tests that never ran. Then we build the
 harness, one commit at a time, in three parts: **what every BC dev needs** (no opinions),
 **the process** (spec, code, done), and **make it yours** (your company rules, your tooling,
 your plugin). Then we run the same task again. Same prompt, same model, different result.
@@ -61,7 +61,7 @@ files, and a test. Small enough to read on a slide, big enough to go wrong.
 | A | 01 | `step-01-instructions` | AJ | AGENTS.md + CLAUDE.md, Never-list, deny list, hook | 6 |
 | A | 02a | `step-02a-objectid-regex` | waldo | a skill with a regex "ID oracle" script - the joke | 3 |
 | A | 02b | `step-02b-objectid-al-tool` | waldo | the same skill on the AL extension's `al_getnextobjectid` | 3 |
-| A | 03 | `step-03-objectid-mcp` | AJ | Object ID Ninja MCP, same skill now reserves | 5 |
+| A | 03 | `step-03-objectid-mcp` | AJ | AL MCP workflow, save-before-next-call and developer-supplied member IDs | 5 |
 | A | 04 | `step-04-agents-build-validation` | waldo | first agent + build validation skill (loop engineering) | 6 |
 | A | 05 | `step-05-knowledge` | AJ | BC Observatory plugin (Observatory, Code Atlas, Learn), BCQuality, cheap lookup agent | 7 |
 | - | interlude | - | to divide | same repo in Copilot, `docs/PORTING.md` | 3 |
@@ -90,7 +90,7 @@ Time."
 ### Run 00 - `run-00-without-harness` (waldo, 6 min, live or branch)
 Give the agent the task text and nothing else. What it really does (replay
 `run-00-without-harness`): it reads `app.json`, takes the first number of the range as object ID
-and says so - nothing reserved -, decides the design on its own (sell-to customer, orders only), writes the release event from memory without checking the
+and says so - no availability check -, decides the design on its own (sell-to customer, orders only), writes the release event from memory without checking the
 symbols, never compiles (no compiler without a harness) and never runs the tests. It does use a
 Label. Do not oversell the mess: modern models write reasonable code. The gap is that nothing
 proves it.
@@ -125,21 +125,26 @@ Prove it: "create a table" -> the skill loads, runs the script, the ID comes fro
 ### Step 02b - `step-02b-objectid-al-tool` : the same skill on a real tool (waldo, 3 min)
 The same skill, now on `al_getnextobjectid`, built into the AL extension (Copilot calls it
 directly; Claude Code reaches it through the AL CLI's MCP server, `al launchmcpserver`,
-registered in `.mcp.json`). Fields of a new table are 1, 2, 3; only tableextension fields need
-an ID from the range. Still the same limitation, said out loud by the skill: the tool only sees
+registered in `.mcp.json`). The tool supplies object IDs only; the developer explicitly
+supplies field and enum-value IDs, including members of new tables and enums.
+Still the same limitation, said out loud by the skill: the tool only sees
 **your local repo** and reserves nothing. Two developers on two branches get the same "next
-free" ID. That is the setup for step 03.
+free" ID. Step 03 makes the local workflow safe between consecutive calls, not across branches.
 Prove it: same prompt -> the ID comes from a visible tool call, and the answer says
 "local repo only, not reserved".
 
-### Step 03 - `step-03-objectid-mcp` : Object ID Ninja via MCP (AJ, 5 min)
-The AL Object ID Ninja MCP server in `.mcp.json`, and the step 02 skill rewritten to use it:
-reserve, check, write, release what you do not use, hard stop when Ninja is not there (no
-fallback to `idRanges`, no "safe-looking number"). `al_getnextobjectid` goes on the deny
-list: it is not wrong, it is just not a reservation.
-Point on stage: **an MCP is a data source; the skill describes how to use it.** Same skill
-file, different source, and the team-wide collision is gone.
-Prove it: "create a table" -> the ID comes from a visible Ninja tool call.
+### Step 03 - `step-03-objectid-mcp` : a usable AL MCP workflow (AJ, 5 min)
+The AL MCP server in `.mcp.json`, and the same skill with an explicit sequence:
+request one object ID for the owning project, check it, save the declaration, then request
+the next. Calls without saving can return the same ID. Record assignments and their source
+evidence in `## Assigned IDs`; deleting an artifact removes its row, with no remote release.
+Fields and enum values require explicit developer-supplied IDs, collected before spec
+approval. No tool or missing member mapping is a hard stop, never a guessed number.
+Point on stage: **an MCP is a data source; the skill describes how to use it.**
+`al_getnextobjectid` stays allowed. Local checks do not prevent cross-branch or sandbox
+collisions; coordinate those with the team.
+Prove it: "create a table" -> a visible AL tool call, developer-supplied field IDs, a saved
+declaration, then another tool call that sees it.
 
 ### Step 04 - `step-04-agents-build-validation` : the first agent, and done means it compiles (waldo, 6 min)
 `.claude/skills/al-build-validation/SKILL.md`: build -> diagnostics -> **fix** -> rebuild
@@ -189,7 +194,8 @@ test, and every test to exactly one acceptance criterion.**
 `.claude/agents/al-spec.md`, started with `/spec`: the spec writer is interactive and
 user-facing, so it runs **in your session, not as a subagent**. It reads the task, does
 reconnaissance, asks the 3-4 questions that change the design in ONE round, writes the spec,
-never writes AL, never writes an ID.
+never writes AL, never chooses an ID. Field/value IDs are supplied by the developer and
+recorded with their scope before approval; new object IDs remain placeholders.
 Point: the spec is the contract and lives in the PR. Independent specs build in parallel.
 Live: `/spec docs/TASK.md`. The ROOM answers the agent's questions (hands up per option).
 Show `specs/preferred-carrier.md`: their decisions, in the contract.
@@ -197,15 +203,16 @@ Show `specs/preferred-carrier.md`: their decisions, in the contract.
 ### Step 07 - `step-07-coding` : code from the spec (AJ, 5 min)
 `.claude/agents/al-coder.md`. No command: it is picked up automatically on "implement the
 spec" and runs as a **subagent**. It finds the approved spec, applies BCQuality explicitly
-while coding (the `al-knowledge` skill, best practice + anti-pattern per concern), reserves
-IDs, implements, runs the build loop, flips the spec to `implemented`, hands off.
+while coding (the `al-knowledge` skill, best practice + anti-pattern per concern), validates
+developer-supplied member IDs, assigns and saves each object through the AL tool, implements,
+runs the build loop, flips the spec to `implemented`, hands off.
 Live: "implement specs/preferred-carrier.md", let it run in the background while we do
 step 08.
 
 ### Step 08 - `step-08-dod` : a definition of done a machine can check (waldo, 7 min)
 `DEFINITION-OF-DONE.md` (for humans) + `.claude/skills/definition-of-done/SKILL.md` +
-`/done` that checks every line mechanically: build green, every new ID matches a Ninja
-reservation, no literal in `Error(`, nothing changed outside `app/` and `test/`, spec
+`/done` that checks every line mechanically: build green, every new ID matches an assignment
+with source evidence and valid range/scope, no literal in `Error(`, nothing changed outside `app/` and `test/`, spec
 exists and is `implemented`, a test exists per acceptance criterion. Output: checklist with
 evidence per line, one word: DONE / NOT DONE.
 Honest about what is proven at this step: it **compiles** and it is **reviewed**. That the
@@ -256,7 +263,7 @@ refuses to fake GREEN - that is the fallback story.
 ### Step 11 - `step-11-plugin` : the harness as a plugin (to divide, 6 min)
 Everything we built, packaged like BC Observatory: `plugin/` with `.claude-plugin/plugin.json`,
 `skills/`, `agents/`, `commands/`, `hooks/` (the guardrail + a SessionStart hook that injects
-the always-on rules, because a plugin cannot ship an AGENTS.md) and `.mcp.json` (Ninja, the AL
+the always-on rules, because a plugin cannot ship an AGENTS.md) and `.mcp.json` (the AL
 MCP server), plus `.claude-plugin/marketplace.json` at the repo root. What stays in the project:
 `AGENTS.md` (affix, folders, BC version), `rules/`, `specs/` and your own
 `DEFINITION-OF-DONE.md` - the skills read them when present, the plugin's templates otherwise.
@@ -266,11 +273,11 @@ Install: `claude plugin marketplace add waldo1001/DirectionsEmea.ALAgentHarness`
 Message: a harness in a repo helps one repo; a harness in a plugin helps every repo - and every
 developer, the same day you change it.
 Prove it: an empty AL repo with only the plugin loaded -> "create a table" -> the plugin's skill
-and Ninja do the work.
+and the AL tool do the work; the developer supplies any field/value IDs.
 
 ### Run 99 - `run-99-with-harness` (7 min)
 Same task text, same model, the full flow: the task -> the spec questions -> approval -> `/sdd` on
-the sandbox -> the `/done` verdict. Side by side with run 00: questions asked, IDs reserved, a
+the sandbox -> the `/done` verdict. Side by side with run 00: questions asked, ID sources checked, a
 build, company rules, an honest `/done` verdict. Mark which wins came from Part A (everyone gets these), Part B, and Part C (yours
 differ).
 
@@ -288,7 +295,7 @@ markdown; only agents/commands, MCP config and hooks are tool-specific (`docs/PO
 | Step 01 instructions + guardrails | AJ | 6 | 26 |
 | Step 02a a skill, and a joke | waldo | 3 | 29 |
 | Step 02b the same skill on the AL tool | waldo | 3 | 32 |
-| Step 03 object ID Ninja MCP | AJ | 5 | 37 |
+| Step 03 AL MCP ID workflow | AJ | 5 | 37 |
 | Step 04 first agent + build validation (loop engineering) | waldo | 6 | 43 |
 | Step 05 BC knowledge: the BC Observatory plugin | AJ | 7 | 50 |
 | Interlude: same repo in Copilot | to divide | 3 | 53 |

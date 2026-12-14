@@ -40,7 +40,7 @@ DEFINITION-OF-DONE.md          human-readable DoD (08, tests-run line in 10)
 README.md                      the promise, how to clone, how to demo (demo.sh), how to make it yours
 demo.sh                        next | prev | goto NN | reset | list  (checks out step branches, prints the step title)
 .mcp.json                      al (02b); BC knowledge via the BC Observatory plugin (05); moves into plugin/ (11)
-.claude/settings.json          permission deny list + hooks (01; al_getnextobjectid denied in 03; BC Observatory enabled in 05; own plugin enabled in 11)
+.claude/settings.json          permission deny list + hooks (01; AL ID tool allowed; BC Observatory enabled in 05; own plugin enabled in 11)
 .claude/hooks/                 the hook script(s) (01)
 .claude/skills/al-object-id-assignment/SKILL.md       (02a regex script, 02b AL tool)
 .claude/skills/al-build-validation/SKILL.md           (04)
@@ -57,7 +57,7 @@ demo.sh                        next | prev | goto NN | reset | list  (checks out
 .claude/commands/spec.md  done.md  pr.md              (06, 08, 10)
 specs/TEMPLATE.md  specs/README.md (with the index)   (06)
 rules/README.md + one .md/.good.al/.bad.al per rule   (09)
-app/        "Directions Demo" PTE: app.json (publisher Directions, affix DIR via AppSourceCop.json, idRanges 50100-50149), one table + one list page, .objidconfig
+app/        "Directions Demo" PTE: app.json (publisher Directions, affix DIR via AppSourceCop.json, idRanges 50100-50149), one table + one list page
 test/       empty test app, app.json with 80100-80149, depends on app/
 .vscode/launch.json  (one Sandbox config, placeholder environmentName) + settings.json (al.codeAnalyzers CodeCop/UICop/PerTenantExtensionCop)
 .gitignore
@@ -77,8 +77,8 @@ line body saying what the step adds and why. `docs/`, `demo.sh` and `README.md` 
 | 00 | `step-00-intro` | waldo | sample app + empty test app, `docs/`, `demo.sh`, README. No harness. |
 | 01 | `step-01-instructions` | AJ | `AGENTS.md` (incl. `## Never`), `CLAUDE.md` with `@AGENTS.md`, deny list in `.claude/settings.json`, the literal-UI-text hook. Recent Copilot loads `AGENTS.md` by default; `CLAUDE.md` stays for Claude. |
 | 02a | `step-02a-objectid-regex` | waldo | `al-object-id-assignment` skill with `scripts/next-id.sh`: a regex "ID oracle" (parses idRanges, scans .al files, max+1). The joke: this disk, this branch, nothing reserved. |
-| 02b | `step-02b-objectid-al-tool` | waldo | The same skill on `al_getnextobjectid` (the AL extension's own tool; in Claude Code via the `al` MCP server from `al launchmcpserver`). Fields of a new table 1, 2, 3. States its limitation: local repo only, two developers can get the same ID. |
-| 03 | `step-03-objectid-mcp` | AJ | Ninja MCP in `.mcp.json`; the same skill rewritten to reserve through Ninja; `al_getnextobjectid` denied. An MCP is a data source, the skill says how to use it. |
+| 02b | `step-02b-objectid-al-tool` | waldo | The same skill on `al_getnextobjectid` (the AL extension's own tool; in Claude Code via the `al` MCP server from `al launchmcpserver`). Objects only; fields and enum values require developer-supplied IDs. Local repo only, two developers can get the same ID. |
+| 03 | `step-03-objectid-mcp` | AJ | AL MCP workflow: request one object ID, save the declaration before the next call, check local scope/ranges, record sources in `## Assigned IDs`. Collect developer-supplied field/enum-value IDs before spec approval. No shared reservation; AL ID tool stays allowed. |
 | 04 | `step-04-agents-build-validation` | waldo | `al-build-validation` skill (build, diagnose, **fix**, rebuild; explicitly does not run tests) + the `al-build-fixer` subagent. |
 | 05 | `step-05-knowledge` | AJ | The BC Observatory plugin enabled for the repo (bc-observatory, bc-code-atlas, Microsoft Learn + its bcobs skills), BCQuality, the `al-knowledge` skill routing between them, the `al-lookup` subagent on a cheaper model. |
 | 06 | `step-06-specs` | waldo | `/spec` + the interactive `al-spec` agent (in the session, not a subagent), `specs/TEMPLATE.md`, `specs/README.md` with the index. Acceptance criteria map one-to-one to tests. |
@@ -100,8 +100,8 @@ agents, which waldo does afterwards.
   workflow with explicit gates, "running as a subagent" paragraph, hand-off section.
 - `/done` must be checkable: for every DoD line say which command or tool call proves it
   (e.g. `git diff --name-only main...HEAD` for the "nothing outside app/ and test/" check,
-  grep for `Error('` / `Message('` / `Confirm('` with a literal, a build result, the Ninja
-  reservation list vs object IDs in changed files, spec frontmatter status).
+  grep for `Error('` / `Message('` / `Confirm('` with a literal, a build result, the
+  `## Assigned IDs` table and source evidence vs declarations in changed files, spec frontmatter status).
 - The step-01 hook: a PreToolUse hook on Write/Edit/Bash that rejects `.al` content containing
   `Error('`, `Message('` or `Confirm('` followed by a quote (a literal, not a Label), with
   a one-line message pointing at the rule. Keep it a small script, bash or node, no deps.
@@ -122,5 +122,5 @@ agents, which waldo does afterwards.
 3. Build step 00 and compile the sample app first. Then one step at a time, committing and
    branching as you go. Run `./demo.sh list` at the end and show the branch/tag list.
 4. Finish with a short report: what each step adds, anything that could not be verified
-   (compile, Ninja call, hook), and what waldo must do by hand (fill environmentName,
+   (compile, AL ID tool call, hook), and what waldo must do by hand (fill environmentName,
    produce the run-00 / run-99 branches, decide on the tool port).

@@ -30,8 +30,9 @@ proves less.
   say in one line what you are about to change and why.
 - **Never change an assertion to make a test pass.** Fix the code.
 - **Sandbox only.** Never OnPrem, never Production.
-- **IDs from Ninja** (`al-object-id-assignment`) for every object, stub and test codeunit,
-  with the owning app's `app.json` as `targetFilePath` (never the file you are about to write).
+- **Follow `al-object-id-assignment`** for every object, stub and test codeunit:
+  AL tool with the owning app as `projectPath`, developer-supplied IDs for fields and
+  enum values. Save each object before requesting the next ID; no shared reservation.
   A stub keeps its ID when it gains logic.
 - **BCQuality and company rules** (`al-knowledge`, `company-rules`) for business logic and
   test code alike, as in the `al-coder` agent.
@@ -66,7 +67,8 @@ Hard stops are reported with what unblocks them. Never offer to run the loop wit
 
 Read the approved spec: acceptance criteria, `## Tests` (one test per criterion), objects,
 events, Labels. Reconnaissance and event verification as in the `al-coder` agent, then
-reserve every ID: business-logic objects, stubs, the test codeunit. Record the start time
+validate developer-supplied member IDs and assign object IDs as each test or stub is
+written and saved. Record the start time
 (`date +%s`).
 
 ### 2. Test
@@ -120,7 +122,7 @@ is the evidence for `/done` line D8.
 ### 9. Close
 
 Set the spec to `status: implemented` (frontmatter and the `specs/README.md` index), fill
-`## Reserved IDs`, note every `guard` and `unverified: environment` test in the spec's
+`## Assigned IDs`, note every `guard` and `unverified: environment` test in the spec's
 `## Tests` table, and report:
 
 ```

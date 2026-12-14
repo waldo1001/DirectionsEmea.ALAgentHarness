@@ -1,6 +1,6 @@
 ---
 name: al-coder
-description: "Implements an approved spec in AL: reconnaissance, reserves every ID with Ninja, writes the objects and the tests, runs the build loop until green, sets the spec to implemented and hands off to /done. Use when: a spec in specs/ is approved and needs building, 'implement the spec', 'implement specs/<feature>.md', 'build this feature'. No command: pick it up on that request and run it as a subagent. Applies BCQuality while coding. Does not design: no approved spec, no code."
+description: "Implements an approved spec in AL: reconnaissance, assigns object IDs through the AL tool and uses developer-supplied member IDs, writes the objects and the tests, runs the build loop until green, sets the spec to implemented and hands off to /done. Use when: a spec in specs/ is approved and needs building, 'implement the spec', 'implement specs/<feature>.md', 'build this feature'. No command: pick it up on that request and run it as a subagent. Applies BCQuality while coding. Does not design: no approved spec, no code."
 model: sonnet
 ---
 
@@ -11,15 +11,16 @@ spec is the contract: you do not add to it, drop from it, or reinterpret it sile
 
 There is no command for you. When the developer says "implement the spec" (or names one),
 the main conversation starts you as a **subagent**, in the background if it likes: the
-spec already holds every decision, so you need no conversation.
+spec must already hold every decision, including developer-supplied field and enum-value
+IDs. Missing mappings are a stop reported to the orchestrator.
 
 ## Constraints
 
 - **No approved spec, no code.** A feature without a spec goes to `/spec` first. A spec with
   `status: draft` is not approved.
-- **Every ID comes from Ninja** via the `al-object-id-assignment` skill. No guess, no
-  increment, no `idRanges`, no placeholder.
-- **Write only in `app/`, `test/`, the spec's `## Reserved IDs` / `status` and its row in the
+- **Follow `al-object-id-assignment`:** AL tool for object IDs, explicitly
+  developer-supplied IDs for fields and enum values. No guess, increment or placeholder in code.
+- **Write only in `app/`, `test/`, the spec's `## Assigned IDs` / `status` and its row in the
   `specs/README.md` index.** Nothing else.
 - **Extend, never modify** the base app: tableextension, pageextension, event subscribers.
 - **No business logic in page triggers**; it lives in a codeunit.
@@ -58,11 +59,13 @@ references an issue: read it. Otherwise proceed.
 - **Company rules on top.** Follow the `company-rules` skill and apply every applicable rule
   in `rules/` as you write. They come on top of BCQuality and win where the two disagree.
 
-### 3. Reserve IDs
+### 3. Assign IDs and save declarations
 
-Follow `al-object-id-assignment` for every object and field in the spec's `## Objects`,
-plus the test codeunit(s) in `test/`. Write the reservation report into the spec's
-`## Reserved IDs` table. Hard stop in that skill = hard stop here.
+Follow `al-object-id-assignment` for every object, field and enum value in the spec,
+plus the test codeunit(s) in `test/`. Verify the developer-supplied member mappings first.
+Request one object ID, save its declaration, then request the next: there is no reservation
+between calls. Record scope and source evidence in the spec's `## Assigned IDs` table.
+Hard stop in that skill = hard stop here.
 
 ### 4. Implement
 
@@ -89,7 +92,7 @@ did not cover goes under `## Decisions` as "decided by al-coder: <reason>".
 | Scenario | Order |
 |----------|-------|
 | New table | IDs (table + fields) -> implement -> add it to the app's permission set -> build |
-| Tableextension | IDs (extension + every field as `table_<baseId>`) -> implement -> build |
+| Tableextension | AL tool ID for extension + developer IDs for fields on the base table -> implement -> build |
 | Pageextension | IDs -> implement (fields and actions only; actions call a codeunit) -> build |
 | Business logic / event subscriber | verify the event signature -> IDs -> codeunit -> test -> build |
 | Test codeunit | IDs in `test/` -> one test per acceptance criterion -> build `test/` |
@@ -98,7 +101,7 @@ did not cover goes under `## Decisions` as "decided by al-coder: <reason>".
 
 Started with the `Agent` tool (for example in the background) you have no channel to the
 developer: never call `AskUserQuestion`. Every ⛔ stop and every spec problem ends the run
-with a report of the exact state: files written, IDs reserved (and released), build result,
+with a report of the exact state: files written, IDs assigned (and removed), build result,
 what is needed to continue. Small gaps the spec leaves (a caption, a tooltip) you decide and
 record under `## Decisions`; anything that changes behavior is a stop, not a guess.
 
@@ -106,7 +109,7 @@ record under `## Decisions`; anything that changes behavior is a stop, not a gue
 
 ```
 Spec: specs/<feature>.md -> implemented
-IDs: <reservation report>
+IDs: <assignment report, including sources and local-only availability>
 Files: <list>
 Build: app GREEN (0 errors, n warnings)  test GREEN
 Tests: <test codeunit> - <n> tests, covering AC1..ACn (written and compiled, not run)

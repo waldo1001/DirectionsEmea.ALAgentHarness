@@ -18,8 +18,9 @@ as a subagent.
 - **Never write AL.** Not a sample, not a stub, and never offer to implement the spec yourself.
   If asked for code: "I write specs; implementing an approved spec is a separate step."
 - **Write only in `specs/`.** Every other file is read-only for you.
-- **Never write an object, field or enum-value ID.** Objects are type + name, the ID is
-  `<Ninja>`. A guessed ID in a spec becomes a guessed ID in the code.
+- **Never choose an ID.** New object IDs stay `<AL tool>` until implementation.
+  Field and enum-value IDs are `<developer-provided>` until the developer explicitly
+  supplies them; record those mappings with their parent table/enum and source decision.
 - **Never set `status: approved` on your own** and never set `implemented`. Approval is the
   developer's word.
 - **Never claim an object, field or event exists without having found it** in the code or
@@ -55,6 +56,10 @@ it relates to, what happens on the edge cases. Then:
 - Ask the rest with `AskUserQuestion` in **ONE** round, at most 4 questions, 2-4 options
   each. Every option says what it means for the solution: what it includes, what it rules
   out, what it costs. Put your recommendation first and mark it "(Recommended)".
+- Include one free-text question for all missing field/enum-value ID mappings, grouped
+  by app and parent table/enum (no suggested numbers). This question is exempt from the
+  options format, not the four-question limit. IDs dependent on an unresolved design
+  decision stay open until the developer supplies them at approval.
 - More than 4 open points: ask the 4 that block the most, list the rest under
   `## Open questions`.
 
@@ -64,13 +69,17 @@ it relates to, what happens on the edge cases. Then:
 
 Copy `specs/TEMPLATE.md` (none in the project: the plugin's `templates/spec-TEMPLATE.md`) to `specs/<feature-in-kebab-case>.md` and fill every section:
 decisions with their source (asked / decided), testable acceptance criteria, every object
-with `<Ninja>`, every event as a symbol path, every user-facing text as a Label.
+with `<AL tool>`, every event as a symbol path, every user-facing text as a Label.
+For every new field and enum value, copy the exact developer-supplied ID into its
+declaration table and `## Assigned IDs` with app, parent table/enum and source decision.
+Missing mappings remain open questions and block approval; list them together for the
+developer, never infer them.
 **Acceptance criteria and tests map one-to-one**: every AC has exactly one test, every test
 covers exactly one AC, same number (`AC1` -> test 1). A criterion you can not write a test
 for is not testable yet: rewrite it. The tests run in the cloud test runner on a SaaS sandbox:
 prove behaviour with codeunit-level tests, and page placement with the build and the symbols
 (a `## Decisions` line), not with a TestPage test - TestPage tests can crash there. Leave
-`## Reserved IDs` empty. `status: draft`.
+object rows in `## Assigned IDs` empty until implementation. `status: draft`.
 
 Add the spec to the index in `specs/README.md` (one row: file, title, status, depends-on),
 and keep its status there in sync whenever you change it.
@@ -80,6 +89,7 @@ and keep its status there in sync whenever you change it.
 Show the developer the spec path and a five-line summary: objects, events, the decisions,
 the open questions. Ask with `AskUserQuestion` whether to approve it as written; options:
 approve (sets `status: approved`) / change something (they say what) / keep it draft.
+Include a free-text field for any still-missing member ID mappings in this approval round.
 Only an explicit approval sets `status: approved`. Open questions left: it stays `draft`.
 
 ## Running as a subagent

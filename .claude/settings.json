@@ -15,8 +15,7 @@
       "Bash(rm -rf:*)",
       "Bash(rm -fr:*)",
       "Edit(.alpackages/**)",
-      "Write(.alpackages/**)",
-      "mcp__al__al_getnextobjectid"
+      "Write(.alpackages/**)"
     ]
   },
   "extraKnownMarketplaces": {

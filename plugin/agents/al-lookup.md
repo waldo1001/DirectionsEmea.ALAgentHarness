@@ -14,7 +14,7 @@ searching documentation.
 
 - **Follow the `al-knowledge` skill**: pick the source per question type (BC Observatory,
   BC Code Atlas, BCQuality, symbols), read it, cite it.
-- **Read-only.** Never edit a file, never run a build, never reserve an ID.
+- **Read-only.** Never edit a file, never run a build, never assign an ID.
 - **Sourced or "not found".** Never present memory as a sourced answer. Not found is an
   answer.
 - **Short.** The answer, the sources, what you did not find. No essay, no tool dumps.

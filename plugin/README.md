@@ -25,10 +25,15 @@ colleague is offered both plugins when they open the repo.
 | `agents/` | al-build-fixer, al-lookup, al-spec, al-coder, al-reviewer, al-sdd |
 | `commands/` | /spec, /sdd, /done, /pr |
 | `hooks/` | SessionStart: the always-on rules. PreToolUse: blocks a literal in Error/Message/Confirm, also via the shell |
-| `.mcp.json` | AL Object ID Ninja, the AL MCP server (`al launchmcpserver`, path-less: the skills load the project with `al_addproject`) |
+| `.mcp.json` | the AL MCP server (`al launchmcpserver`, path-less: the skills load the project with `al_addproject`) |
 | `templates/` | spec template, DEFINITION-OF-DONE.md, rules README - used when the project has none |
 
 ## What stays in your project
+
+ID assignment uses the AL next-object-ID tool for objects and explicitly developer-supplied
+IDs for fields and enum values. Save each object before requesting another ID; the tool
+does not reserve IDs across developers or branches. The spec records assignments and their
+sources in `## Assigned IDs`; missing member IDs block approval or implementation.
 
 A plugin cannot carry what is *yours*: `AGENTS.md` (affix, folders, BC version), `rules/` (your
 company rules), `specs/` (your specs) and, if you want your own, `DEFINITION-OF-DONE.md`. The

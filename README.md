@@ -86,7 +86,7 @@ Pensez à mettre réguliérement le plugin pour avoir les dernières modificatio
 A harness for coding agents working on Business Central AL. Clone it, use it Monday.
 
 An agent without a harness writes decent AL - and nothing checks any of it. It picks its own
-object IDs and reserves none, decides the design without asking, never compiles and never runs
+object IDs without checking availability, decides the design without asking, never compiles and never runs
 its tests. The model is fine. It just has no idea what we consider done. A harness tells it: the always-on file,
 the guardrails, the skills it loads on demand, the agents that run your process, and a
 definition of done a machine can check.
@@ -105,7 +105,7 @@ Three parts, one commit per step, a branch and a tag per step.
 | A    | 01   | `step-01-instructions`            | `AGENTS.md` (+ a thin `CLAUDE.md`), the Never-list, a permission deny list, a hook that blocks hardcoded UI text                        |
 | A    | 02a  | `step-02a-objectid-regex`         | a first skill: a regex "ID oracle" script - the joke                                                                                        |
 | A    | 02b  | `step-02b-objectid-al-tool`       | the same skill on the AL extension's `al_getnextobjectid` (and its limitation)                                                            |
-| A    | 03   | `step-03-objectid-mcp`            | AL Object ID Ninja MCP; the same skill now reserves through it                                                                              |
+| A    | 03   | `step-03-objectid-mcp`            | AL MCP workflow: save each object before requesting the next ID; developer supplies field/enum-value IDs                                  |
 | A    | 04   | `step-04-agents-build-validation` | build validation skill (build, diagnose, fix) + the `al-build-fixer` agent                                                                |
 | A    | 05   | `step-05-knowledge`               | BC knowledge: the BC Observatory plugin (Observatory, Code Atlas, Learn), BCQuality, the `al-lookup` agent                                |
 | B    | 06   | `step-06-specs`                   | `specs/`, the interactive `al-spec` agent, `/spec`                                                                                    |
@@ -136,12 +136,18 @@ claude plugin install al-agent-harness@al-agent-harness   # brings bc-observator
 | VS Code + AL Language extension | editing, F5, symbols                                     | Marketplace:`ms-dynamics-smb.al`                                                                          |
 | Node.js 20+                     | the hook script,`npx` MCP servers                      | [https://nodejs.org](https://nodejs.org)                                                                       |
 | `al` CLI                      | build fallback, AL MCP server, test runs                 | `dotnet tool install --global microsoft.dynamics.businesscentral.development.tools --prerelease`          |
-| AL Object ID Ninja              | object ID reservations                                   | MCP server via `.mcp.json` (npx, nothing to install); VS Code extension `vjeko.vjeko-al-objid` optional |
 | BCQuality                       | curated BC/AL knowledge and the `al-code-review` skill | in Claude Code:`/plugin marketplace add microsoft/BCQuality` then `/plugin install bcquality@bcquality` |
 | A BC SaaS sandbox               | publishing and running tests                             | fill `environmentName` in `.vscode/launch.json`                                                         |
 | GitHub CLI                      | `/pr` opens the pull request                           | [https://cli.github.com](https://cli.github.com), then `gh auth login`                                       |
 
 ## Clone it
+
+Object IDs use `al_getnextobjectid` from the AL extension (or the AL MCP server).
+Save each new object before requesting another ID: the tool does not reserve IDs.
+It checks the local project only, not other branches or deployed extensions.
+The developer explicitly supplies IDs for every new field and enum value; the spec
+records their app, parent table/enum and source decision before approval. Missing IDs
+block implementation rather than being guessed.
 
 ```bash
 git clone <this repo> al-agent-harness
@@ -167,7 +173,7 @@ The carrier task used in both demo runs is in `docs/TASK.md`. The full talk flow
 
 ## Make it yours
 
-1. Change the affix in `app/AppSourceCop.json` and the ranges in `app.json` / `.objidconfig`
+1. Change the affix in `app/AppSourceCop.json` and the ranges in each app's `app.json`
    (or point the harness at your own app folders and delete `app/` and `test/`).
 2. Empty `rules/` and write your own rules: one short article plus a `.good.al` and a
    `.bad.al` per rule. The company rules skill and `/done` pick them up automatically.

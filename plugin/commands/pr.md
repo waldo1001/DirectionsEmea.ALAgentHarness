@@ -16,7 +16,7 @@ what. No PR description for an unfinished change, and no "open it anyway".
 ## 2. Collect
 
 - The spec (argument, or the `specs/*.md` among the changed files): context, decisions,
-  acceptance criteria, `## Reserved IDs`.
+  acceptance criteria, `## Assigned IDs`.
 - The change: `git diff --stat <base>` and `git log --oneline <base>..HEAD`, base
   `git merge-base HEAD <target>`.
 - The task references an issue: link it. Otherwise leave the line out.
@@ -30,7 +30,7 @@ what. No PR description for an unfinished change, and no "open it anyway".
 <the spec's Context, two to four sentences>
 
 ## What changed
-- <Type ID "Name"> - <one line>   (every object from Reserved IDs)
+- <Type ID "Name"> - <one line>   (every object from Assigned IDs)
 
 ## Decisions
 - <the spec's decisions, one line each>
