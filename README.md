@@ -31,7 +31,7 @@ copilot plugin install waldo1001/waldo.BCObservatory:plugin       # the same plu
 
 **En tant que MCP :**
 
-[MCP é BC Observatory](https://waldo1001.github.io/waldo.BCObservatory/mcp/#install-vscode)
+[MCP BC Observatory](https://waldo1001.github.io/waldo.BCObservatory/mcp/#install-vscode)
 
 ## Installation "AL Agent Harness" en tant que plugin
 
