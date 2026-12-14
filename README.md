@@ -31,7 +31,7 @@ copilot plugin install waldo1001/waldo.BCObservatory:plugin       # the same plu
 
 **En tant que MCP :**
 
-[MCP é BC Observatory](https://waldo1001.github.io/waldo.BCObservatory/mcp/#install-vscode)
+[MCP BC Observatory](https://waldo1001.github.io/waldo.BCObservatory/mcp/#install-vscode)
 
 ## Installation "AL Agent Harness" en tant que plugin
 
@@ -72,6 +72,7 @@ Pensez à mettre réguliérement le plugin pour avoir les dernières modificatio
 +-- test/
    +-- src/
    +-- app.json
++-- rules/
 +-- .gitignore
 ```
 
@@ -83,6 +84,16 @@ Pensez à mettre réguliérement le plugin pour avoir les dernières modificatio
 
 ![1796379833640](image/README/1796379833640.png)
 
+### Enfreindre les règles
+
+Si pour un projet, vous souhaitez mettre en place des règles spécifiques,
+Alors ajouter dans le dossier /rules  les règles spécifiques.
+- myCustomRule.md
+- myCustomRule.good.al
+- myCustomRule.bad.al
+
+
+### Other information from fork - to review
 A harness for coding agents working on Business Central AL. Clone it, use it Monday.
 
 An agent without a harness writes decent AL - and nothing checks any of it. It picks its own
