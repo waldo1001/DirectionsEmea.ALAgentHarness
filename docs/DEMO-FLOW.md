@@ -39,8 +39,7 @@ ours and write yours".
 Sample app: `app/` - a tiny PTE "Directions Demo" (affix `DIR`, idRanges 50100-50149) with one
 existing table + page so there is "existing code" to respect. `test/` - an empty test app
 (80100-80149) so the test story is possible. Both compile against current BC symbols. No customer
-code. The publisher is "iFacto Business Solutions NV" only because AL Object ID Ninja reserves
-IDs per publisher under a subscription; say so once on stage, it is not an iFacto opinion.
+code.
 
 The task (same prompt both runs, saved as `docs/TASK.md`):
 
@@ -185,7 +184,7 @@ subscriptions, so you can switch.
 `specs/` folder with `specs/README.md` (lifecycle + an index of every spec) and
 `specs/TEMPLATE.md` with frontmatter (`status: draft | approved | implemented`,
 `depends-on:`), sections: context, acceptance criteria, objects by type + name with
-`<Ninja>` as ID, tests, open questions. **Every acceptance criterion maps to exactly one
+`<to assign>` as ID, tests, open questions. **Every acceptance criterion maps to exactly one
 test, and every test to exactly one acceptance criterion.**
 `.claude/agents/al-spec.md`, started with `/spec`: the spec writer is interactive and
 user-facing, so it runs **in your session, not as a subagent**. It reads the task, does

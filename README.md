@@ -1,5 +1,88 @@
 # AL Agent Harness
 
+## Note de relase
+
+04/12/2026 : suppression dépendances bc-observatory@bc-observatory dans plugin.json
+
+## Installer plugin annexe
+
+### BCQuality (bcobservability -optionnel-)
+
+[microsoft/BCQuality: Quality skills and knowledge for Business Central development. The shared bar for humans and agents alike.](https://github.com/microsoft/bcquality)
+
+Dans VS Code / Terminal :
+
+```
+copilot plugin install microsoft/BCQuality
+copilot plugin list
+```
+
+### BCobservability as MCP
+
+[waldo1001/waldo.BCObservatory: BC Observatory: an agent-first, cross-referenced knowledge base of Microsoft Dynamics 365 Business Central (docs, code, guidelines, videos, blogs)](https://github.com/waldo1001/waldo.BCObservatory)
+
+**En tant que Plugin :**
+
+Dans VS Code / Terminal :
+
+```shell
+copilot plugin install waldo1001/waldo.BCObservatory:plugin       # the same plugin in GitHub Copilot CLI
+```
+
+**En tant que MCP :**
+
+[MCP é BC Observatory](https://waldo1001.github.io/waldo.BCObservatory/mcp/#install-vscode)
+
+## Installation "AL Agent Harness" en tant que plugin
+
+1. Dans VS Code.
+2. Recherche la commande (Ctrl + Shift + P) : *Chat: Install Plugin from Source*
+3. Saisis l'adresse du dépôt GitHub contenant le plugin : *https://github.com/talent-bs/ALAgentHarness*
+4. Valide l'installation.
+
+*Vérifier que le pugin est installé*
+![1796377236425](image/README/1796377236425.png)
+
+*et activé*
+
+![1796379023595](image/README/1796379023595.png)
+
+## Mettre à jour le plugin
+
+Pensez à mettre réguliérement le plugin pour avoir les dernières modifications.
+
+1. Dans VS Code.
+2. Lance la commande (Ctrl + Shift + P)  : *Chat : update plugins*
+
+## Organisation de votre dépôt AL
+
+## Architecture du dépôt Business Central
+
+```text
+/
++-- .azuredevops/
+   +-- ci/
+       +-- build.yml
+       +-- renew-container.yml
++-- docs/
+   +-- specs/
++-- app/
+   +-- src/
+   +-- app.json
++-- test/
+   +-- src/
+   +-- app.json
++-- .gitignore
+```
+
+## Exemple d'utilisation
+
+### Rédiger les spécifications -
+
+![1796379488149](image/README/1796379488149.png)
+
+![1796379833640](image/README/1796379833640.png)
+
 A harness for coding agents working on Business Central AL. Clone it, use it Monday.
 
 An agent without a harness writes decent AL - and nothing checks any of it. It picks its own
@@ -16,21 +99,21 @@ believe in, delete the rest.
 
 Three parts, one commit per step, a branch and a tag per step.
 
-| Part | Step | Branch / tag | Adds |
-|------|------|--------------|------|
-| A | 00 | `step-00-intro` | the sample app, the test app, VS Code config. No harness. |
-| A | 01 | `step-01-instructions` | `AGENTS.md` (+ a thin `CLAUDE.md`), the Never-list, a permission deny list, a hook that blocks hardcoded UI text |
-| A | 02a | `step-02a-objectid-regex` | a first skill: a regex "ID oracle" script - the joke |
-| A | 02b | `step-02b-objectid-al-tool` | the same skill on the AL extension's `al_getnextobjectid` (and its limitation) |
-| A | 03 | `step-03-objectid-mcp` | AL Object ID Ninja MCP; the same skill now reserves through it |
-| A | 04 | `step-04-agents-build-validation` | build validation skill (build, diagnose, fix) + the `al-build-fixer` agent |
-| A | 05 | `step-05-knowledge` | BC knowledge: the BC Observatory plugin (Observatory, Code Atlas, Learn), BCQuality, the `al-lookup` agent |
-| B | 06 | `step-06-specs` | `specs/`, the interactive `al-spec` agent, `/spec` |
-| B | 07 | `step-07-coding` | the `al-coder` agent (subagent, applies BCQuality) |
-| B | 08 | `step-08-dod` | `DEFINITION-OF-DONE.md`, `/done`, the `al-reviewer` agent |
-| C | 09 | `step-09-company-rules` | `rules/` (example rules from one partner) + company rules skill |
-| C | 10 | `step-10-sdd` | the `al-sdd` agent (spec -> test -> RED -> business logic -> GREEN -> mutation -> RED -> GREEN), DoD with tests run, `/pr`, chat export |
-| C | 11 | `step-11-plugin` | the whole harness as a Claude Code plugin (`plugin/` + `.claude-plugin/marketplace.json`) |
+| Part | Step | Branch / tag                        | Adds                                                                                                                                        |
+| ---- | ---- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| A    | 00   | `step-00-intro`                   | the sample app, the test app, VS Code config. No harness.                                                                                   |
+| A    | 01   | `step-01-instructions`            | `AGENTS.md` (+ a thin `CLAUDE.md`), the Never-list, a permission deny list, a hook that blocks hardcoded UI text                        |
+| A    | 02a  | `step-02a-objectid-regex`         | a first skill: a regex "ID oracle" script - the joke                                                                                        |
+| A    | 02b  | `step-02b-objectid-al-tool`       | the same skill on the AL extension's `al_getnextobjectid` (and its limitation)                                                            |
+| A    | 03   | `step-03-objectid-mcp`            | AL Object ID Ninja MCP; the same skill now reserves through it                                                                              |
+| A    | 04   | `step-04-agents-build-validation` | build validation skill (build, diagnose, fix) + the `al-build-fixer` agent                                                                |
+| A    | 05   | `step-05-knowledge`               | BC knowledge: the BC Observatory plugin (Observatory, Code Atlas, Learn), BCQuality, the `al-lookup` agent                                |
+| B    | 06   | `step-06-specs`                   | `specs/`, the interactive `al-spec` agent, `/spec`                                                                                    |
+| B    | 07   | `step-07-coding`                  | the `al-coder` agent (subagent, applies BCQuality)                                                                                        |
+| B    | 08   | `step-08-dod`                     | `DEFINITION-OF-DONE.md`, `/done`, the `al-reviewer` agent                                                                             |
+| C    | 09   | `step-09-company-rules`           | `rules/` (example rules from one partner) + company rules skill                                                                           |
+| C    | 10   | `step-10-sdd`                     | the `al-sdd` agent (spec -> test -> RED -> business logic -> GREEN -> mutation -> RED -> GREEN), DoD with tests run, `/pr`, chat export |
+| C    | 11   | `step-11-plugin`                  | the whole harness as a Claude Code plugin (`plugin/` + `.claude-plugin/marketplace.json`)                                               |
 
 - **Part A - what every BC dev needs.** No opinions. Object IDs, a green build, BC knowledge.
 - **Part B - the process.** Spec, code, done. Opinionated, but partner-neutral.
@@ -47,16 +130,16 @@ claude plugin install al-agent-harness@al-agent-harness   # brings bc-observator
 
 ## Prerequisites
 
-| What | Why | Install |
-|------|-----|---------|
-| Claude Code | the agent host this repo is built for | <https://claude.com/claude-code> (Copilot: see `docs/PORTING.md`) |
-| VS Code + AL Language extension | editing, F5, symbols | Marketplace: `ms-dynamics-smb.al` |
-| Node.js 20+ | the hook script, `npx` MCP servers | <https://nodejs.org> |
-| `al` CLI | build fallback, AL MCP server, test runs | `dotnet tool install --global microsoft.dynamics.businesscentral.development.tools --prerelease` |
-| AL Object ID Ninja | object ID reservations | MCP server via `.mcp.json` (npx, nothing to install); VS Code extension `vjeko.vjeko-al-objid` optional |
-| BCQuality | curated BC/AL knowledge and the `al-code-review` skill | in Claude Code: `/plugin marketplace add microsoft/BCQuality` then `/plugin install bcquality@bcquality` |
-| A BC SaaS sandbox | publishing and running tests | fill `environmentName` in `.vscode/launch.json` |
-| GitHub CLI | `/pr` opens the pull request | <https://cli.github.com>, then `gh auth login` |
+| What                            | Why                                                      | Install                                                                                                     |
+| ------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Claude Code                     | the agent host this repo is built for                    | [https://claude.com/claude-code](https://claude.com/claude-code) (Copilot: see `docs/PORTING.md`)            |
+| VS Code + AL Language extension | editing, F5, symbols                                     | Marketplace:`ms-dynamics-smb.al`                                                                          |
+| Node.js 20+                     | the hook script,`npx` MCP servers                      | [https://nodejs.org](https://nodejs.org)                                                                       |
+| `al` CLI                      | build fallback, AL MCP server, test runs                 | `dotnet tool install --global microsoft.dynamics.businesscentral.development.tools --prerelease`          |
+| AL Object ID Ninja              | object ID reservations                                   | MCP server via `.mcp.json` (npx, nothing to install); VS Code extension `vjeko.vjeko-al-objid` optional |
+| BCQuality                       | curated BC/AL knowledge and the `al-code-review` skill | in Claude Code:`/plugin marketplace add microsoft/BCQuality` then `/plugin install bcquality@bcquality` |
+| A BC SaaS sandbox               | publishing and running tests                             | fill `environmentName` in `.vscode/launch.json`                                                         |
+| GitHub CLI                      | `/pr` opens the pull request                           | [https://cli.github.com](https://cli.github.com), then `gh auth login`                                       |
 
 ## Clone it
 
