@@ -2,16 +2,15 @@
 
 **Example rules from one partner. Replace them with yours.**
 
-These five rules are one company's opinions, shipped here only to show the mechanism. Yours
+These four rules are one company's opinions, shipped here only to show the mechanism. Yours
 will be different, and that is the point: a markdown file in this folder changes what the
 agent writes and what `/done` checks. No prompt surgery, no skill edits.
 
 | Rule | In one line |
 |------|-------------|
 | `meth-codeunit-single-public-procedure` | table business logic lives in a Meth codeunit with exactly one public procedure |
-| `tableextension-pte-suffix` | new fields and procedures in a tableextension end in ` PTE` |
+| `tableextension-pte-suffix` | new fields and procedures in a tableextension end in `PTE` |
 | `page-no-local-procedures` | pages and page extensions have no local procedures |
-| `label-naming` | Labels are named `<Context><Reason>Err`, `...Msg`, `...Qst` |
 | `single-object-per-file` | one AL object per `.al` file |
 
 ## How the harness uses this folder

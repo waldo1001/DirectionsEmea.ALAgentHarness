@@ -78,22 +78,45 @@ Pensez à mettre réguliérement le plugin pour avoir les dernières modificatio
 
 ## Exemple d'utilisation
 
-### Rédiger les spécifications -
+### Rédiger les spécifications (Exemple 1)
 
 ![1796379488149](image/README/1796379488149.png)
 
 ![1796379833640](image/README/1796379833640.png)
 
+### Développer des tests (exemple 2)
+
+*(Session Cost : 107.1 Credits)*
+
+(Duration : 1 h)
+
+#### **al-spec**
+
+![1797415095186](image/README/1797415095186.png)
+
+![1797415305289](image/README/1797415305289.png)
+
+#### al-coder
+
+![1797415325272](image/README/1797415325272.png)
+
+![1797415258395](image/README/1797415258395.png)
+
+#### Test dans Business Central - AL Test Tool
+
+![1797415484777](image/README/1797415484777.png)
+
 ### Enfreindre les règles
 
 Si pour un projet, vous souhaitez mettre en place des règles spécifiques,
 Alors ajouter dans le dossier /rules  les règles spécifiques.
+
 - myCustomRule.md
 - myCustomRule.good.al
 - myCustomRule.bad.al
 
-
 ### Other information from fork - to review
+
 A harness for coding agents working on Business Central AL. Clone it, use it Monday.
 
 An agent without a harness writes decent AL - and nothing checks any of it. It picks its own
@@ -116,7 +139,7 @@ Three parts, one commit per step, a branch and a tag per step.
 | A    | 01   | `step-01-instructions`            | `AGENTS.md` (+ a thin `CLAUDE.md`), the Never-list, a permission deny list, a hook that blocks hardcoded UI text                        |
 | A    | 02a  | `step-02a-objectid-regex`         | a first skill: a regex "ID oracle" script - the joke                                                                                        |
 | A    | 02b  | `step-02b-objectid-al-tool`       | the same skill on the AL extension's `al_getnextobjectid` (and its limitation)                                                            |
-| A    | 03   | `step-03-objectid-mcp`            | AL MCP workflow: save each object before requesting the next ID; developer supplies field/enum-value IDs                                  |
+| A    | 03   | `step-03-objectid-mcp`            | AL MCP workflow: save each object before requesting the next ID; developer supplies field/enum-value IDs                                    |
 | A    | 04   | `step-04-agents-build-validation` | build validation skill (build, diagnose, fix) + the `al-build-fixer` agent                                                                |
 | A    | 05   | `step-05-knowledge`               | BC knowledge: the BC Observatory plugin (Observatory, Code Atlas, Learn), BCQuality, the `al-lookup` agent                                |
 | B    | 06   | `step-06-specs`                   | `specs/`, the interactive `al-spec` agent, `/spec`                                                                                    |
